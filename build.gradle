@@ -22,7 +22,7 @@ dependencies {
   implementation "org.simplejavamail:simple-java-mail:8.12.6"
   implementation "com.sun.mail:jakarta.mail:2.0.2"
   implementation "com.atlassian.commonmark:commonmark:0.17.0"
-  implementation "commons-codec:commons-codec:1.21.0"
+  implementation "commons-codec:commons-codec:1.23.0"
 
   testImplementation "com.github.sdorra:shiro-unit:1.0.2"
 }
