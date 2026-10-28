@@ -18,16 +18,14 @@ import React, { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { Configuration } from "@scm-manager/ui-components";
 import { Subtitle, useDocumentTitle } from "@scm-manager/ui-core";
-import { Me } from "@scm-manager/ui-types";
 import UserMailConfigurationForm from "./UserMailConfigurationForm";
+import { Link } from "@scm-manager/ui-types";
+import { useRequiredMe } from "@scm-manager/ui-api";
 
-type Props = {
-  link: string;
-  me: Me;
-};
-
-const UserMailConfigurationComponent: FC<Props> = ({ link, me }) => {
+const UserMailConfigurationComponent: FC = () => {
   const [t] = useTranslation("plugins");
+  const me = useRequiredMe();
+  const link = (me._links.mailConfig as Link).href;
   useDocumentTitle(t("scm-mail-plugin.navLink"), me.displayName);
 
   return (

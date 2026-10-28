@@ -115,10 +115,11 @@ class MailSender {
     Email emailWithValidFrom = checkFrom(emailWithSubjectPrefix, configuration.getFrom(), configuration.getFromAddressAsSender());
 
     if (mailer.validate(emailWithValidFrom)) {
-      if (LOG.isDebugEnabled()) {
+      if (LOG.isTraceEnabled()) {
+        Recipient from = emailWithValidFrom.getFromRecipient();
         LOG.trace("send email to {} from {}",
           getRecipientsString(emailWithValidFrom.getRecipients()),
-          emailWithValidFrom.getFromRecipient().getAddress());
+          from != null ? from.getAddress() : null);
       }
 
       mailer.sendMail(emailWithValidFrom);

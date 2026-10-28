@@ -14,24 +14,18 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
-import React from "react";
-import { withTranslation, WithTranslation } from "react-i18next";
+import React, { FC, useState } from "react";
+import { useTranslation } from "react-i18next";
 import styled from "styled-components";
+import { Link } from "@scm-manager/ui-types";
 import { Modal, Button, Notification, InputField, Level } from "@scm-manager/ui-components";
 import { apiClient, validation as validator } from "@scm-manager/ui-components";
 import { MailConfiguration } from "./MailConfiguration";
 
-type Props = WithTranslation & {
+type Props = {
   configuration: MailConfiguration;
 };
 
-type State = {
-  showModal: boolean;
-  failure?: Error;
-  mail: string;
-  loading: boolean;
-  mailValidationError?: Error;
-};
 
 const StretchedLevel = styled(Level)`
   align-items: stretch;
@@ -47,82 +41,43 @@ const AlignFlexEndDiv = styled.div`
   align-self: flex-end;
 `;
 
-class MailConfigurationTest extends React.Component<Props, State> {
-  constructor(props: Props) {
-    super(props);
-    this.state = {
-      ...this.state,
-      showModal: false,
-      loading: false
-    };
-  }
+const MailConfigurationTest: FC<Props> = ({ configuration }) => {
+  const [t] = useTranslation("plugins");
+  const [showModal, setShowModal] = useState(false);
+  const [failure, setFailure] = useState<Error | undefined>(undefined);
+  const [mail, setMail] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [mailValidationError, setMailValidationError] = useState<boolean>(false);
 
-  updateEmail = (value: string) => {
-    this.setState({
-      mailValidationError: !validator.isMailValid(value),
-      mail: value
-    });
+  const updateEmail = (value: string) => {
+    setMailValidationError(!validator.isMailValid(value));
+    setMail(value);
   };
 
-  testConfiguration = () => {
-    const { configuration } = this.props;
-    const { mail } = this.state;
-    const configLink = configuration._links.test.href + "?to=" + mail;
+  const testConfiguration = () => {
+    const configLink = (configuration._links.test as Link).href + "?to=" + mail;
 
-    this.setState({
-      loading: true
-    });
+    setLoading(true);
 
     return apiClient
       .post(configLink, configuration)
-      .then(response => {
-        this.setState({
-          showModal: true,
-          failure: null,
-          loading: false
-        });
+      .then(() => {
+        setShowModal(true);
+        setFailure(undefined);
+        setLoading(false);
       })
       .catch(err => {
-        this.setState({
-          showModal: true,
-          failure: err,
-          loading: false
-        });
+        setShowModal(true);
+        setFailure(err);
+        setLoading(false);
       });
   };
 
-  closeModal = () => {
-    this.setState({
-      showModal: false
-    });
+  const closeModal = () => {
+    setShowModal(false);
   };
 
-  renderModal = () => {
-    const { t } = this.props;
-
-    const footer = (
-      <div className="field is-grouped">
-        <p className="control">
-          <Button label={t("scm-mail-plugin.test.close")} action={() => this.closeModal()} />
-        </p>
-      </div>
-    );
-
-    return (
-      <Modal
-        title={t("scm-mail-plugin.test.title")}
-        closeFunction={() => this.closeModal()}
-        body={this.renderModalContent()}
-        footer={footer}
-        active={true}
-      />
-    );
-  };
-
-  renderModalContent = () => {
-    const { t } = this.props;
-    const { failure } = this.state;
-
+  const renderModalContent = () => {
     return (
       <Notification type={failure ? "danger" : "success"}>
         {failure ? t("scm-mail-plugin.test.error") : t("scm-mail-plugin.test.success")}
@@ -130,39 +85,54 @@ class MailConfigurationTest extends React.Component<Props, State> {
     );
   };
 
-  render() {
-    const { t } = this.props;
-    const { showModal, loading } = this.state;
-
-    let modal = null;
-    if (showModal) {
-      modal = this.renderModal();
-    }
+  const renderModal = () => {
+    const footer = (
+      <div className="field is-grouped">
+        <p className="control">
+          <Button label={t("scm-mail-plugin.test.close")} action={() => closeModal()} />
+        </p>
+      </div>
+    );
 
     return (
-      <>
-        {modal}
-        <hr />
-        <StretchedLevel
-          children={
-            <FullWidthInputField
-              label={t("scm-mail-plugin.test.title")}
-              placeholder={t("scm-mail-plugin.test.input")}
-              type="email"
-              validationError={this.state.mailValidationError}
-              onChange={this.updateEmail}
-              errorMessage={t("scm-mail-plugin.mailValidationError")}
-            />
-          }
-          right={
-            <AlignFlexEndDiv className="field">
-              <Button label={t("scm-mail-plugin.test.button")} action={this.testConfiguration} loading={loading} />
-            </AlignFlexEndDiv>
-          }
-        />
-      </>
+      <Modal
+        title={t("scm-mail-plugin.test.title")}
+        closeFunction={() => closeModal()}
+        body={renderModalContent()}
+        footer={footer}
+        active={true}
+      />
     );
-  }
-}
+  };
 
-export default withTranslation("plugins")(MailConfigurationTest);
+  let modal = null;
+  if (showModal) {
+    modal = renderModal();
+  }
+
+  return (
+    <>
+      {modal}
+      <hr />
+      <StretchedLevel
+        children={
+          <FullWidthInputField
+            label={t("scm-mail-plugin.test.title")}
+            placeholder={t("scm-mail-plugin.test.input")}
+            type="email"
+            validationError={mailValidationError}
+            onChange={updateEmail}
+            errorMessage={t("scm-mail-plugin.mailValidationError")}
+          />
+        }
+        right={
+          <AlignFlexEndDiv className="field">
+            <Button label={t("scm-mail-plugin.test.button")} action={testConfiguration} loading={loading} />
+          </AlignFlexEndDiv>
+        }
+      />
+    </>
+  );
+};
+
+export default MailConfigurationTest;

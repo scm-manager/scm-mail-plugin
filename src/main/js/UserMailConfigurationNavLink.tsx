@@ -14,20 +14,20 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
-import React from "react";
+import React, { FC } from "react";
+import { useTranslation } from "react-i18next";
 import { NavLink } from "@scm-manager/ui-components";
-import { withTranslation, WithTranslation } from "react-i18next";
+import { useMe } from "@scm-manager/ui-api";
 
-type Props = WithTranslation & {
-  url: string;
+const UserMailConfigurationNavLink: FC = () => {
+  const [t] = useTranslation("plugins");
+  const me = useMe();
+
+  if (!me.data?._links.mailConfig) {
+    return null;
+  }
+
+  return <NavLink to={"/me/settings/mail"} label={t("scm-mail-plugin.navLink")} />;
 };
 
-class UserMailConfigurationNavLink extends React.Component<Props> {
-  render() {
-    const { url, t } = this.props;
-
-    return <NavLink to={`${url}/settings/mail-configuration`} label={t("scm-mail-plugin.navLink")} />;
-  }
-}
-
-export default withTranslation("plugins")(UserMailConfigurationNavLink);
+export default UserMailConfigurationNavLink;

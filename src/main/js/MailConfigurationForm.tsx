@@ -14,117 +14,112 @@
  * along with this program. If not, see https://www.gnu.org/licenses/.
  */
 
-import React from "react";
+import React, { FC, useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Checkbox, DropDown, InputField, validation as validator } from "@scm-manager/ui-components";
-import { withTranslation, WithTranslation } from "react-i18next";
 import MailConfigurationTest from "./MailConfigurationTest";
 import { MailConfiguration } from "./MailConfiguration";
 
-type Props = WithTranslation & {
+type Props = {
   initialConfiguration: MailConfiguration;
   readOnly: boolean;
   onConfigurationChange: (p1: MailConfiguration, p2: boolean) => void;
   transportStrategy: string;
 };
 
-type State = MailConfiguration & {
-  fromFieldChanged: boolean;
-};
 
-class MailConfigurationForm extends React.Component<Props, State> {
-  constructor(props: Props) {
-    super(props);
-    this.state = {
-      ...props.initialConfiguration,
-      fromFieldChanged: false
-    };
-  }
+const MailConfigurationForm: FC<Props> = ({ initialConfiguration, readOnly, onConfigurationChange }) => {
+  const [t] = useTranslation("plugins");
+  const [state, setState] = useState<MailConfiguration & { fromFieldChanged: boolean }>({
+    ...initialConfiguration,
+    fromFieldChanged: false
+  });
 
-  isStateValid = () => {
-    const { host, from, port, transportStrategy } = this.state;
-    return !!host && !!from && port > 0 && transportStrategy !== "" && validator.isMailValid(this.state["from"]);
+  const isStateValid = () => {
+    const { host, from, port, transportStrategy } = state;
+    return !!host && !!from && port > 0 && transportStrategy !== "" && validator.isMailValid(state.from);
   };
 
-  configChangeHandler = (value: string | boolean, name: string) => {
-    this.setState(
-      {
-        [name]: value
-      },
-      () =>
-        this.props.onConfigurationChange(
-          {
-            ...this.state
-          },
-          this.isStateValid()
-        )
-    );
+  const configChangeHandler = (value: string | boolean | number, name?: string) => {
+    if (!name) return;
+
+    setState(prevState => ({
+      ...prevState,
+      [name]: value
+    }));
   };
 
-  renderInputField = (name: string) => {
-    const { t } = this.props;
-    const readOnly = false;
+  useEffect(() => {
+    onConfigurationChange(state, isStateValid());
+  }, [state, onConfigurationChange]);
+
+  const renderInputField = (name: string) => {
     return (
       <div className="column is-half">
         <InputField
           name={name}
           label={t("scm-mail-plugin.form." + name)}
-          disabled={readOnly}
-          value={this.state[name]}
-          onChange={this.configChangeHandler}
+          disabled={false}
+          value={(state as any)[name]}
+          onChange={configChangeHandler}
         />
       </div>
     );
   };
 
-  fromFieldInvalid = () => {
-    if (!this.state.fromFieldChanged && !this.state["from"]) {
+  const fromFieldInvalid = () => {
+    if (!state.fromFieldChanged && !state.from) {
       return false;
     } else {
-      return !validator.isMailValid(this.state["from"]);
+      return !validator.isMailValid(state.from);
     }
   };
 
-  renderFromField = () => {
-    const { t } = this.props;
-    const readOnly = false;
+  const renderFromField = () => {
     return (
       <div className="column is-half">
         <InputField
           name="from"
           label={t("scm-mail-plugin.form.from")}
-          disabled={readOnly}
-          value={this.state["from"]}
-          onChange={(value: string, name: string) => {
-            this.setState(prevState => ({
+          disabled={false}
+          value={state.from}
+          onChange={(value: string, name?: string) => {
+            setState(prevState => ({
               ...prevState,
               fromFieldChanged: true
             }));
-            this.configChangeHandler(value, name);
+            configChangeHandler(value, name);
           }}
-          validationError={this.fromFieldInvalid()}
+          validationError={fromFieldInvalid()}
           errorMessage={t("scm-mail-plugin.mailValidationError")}
         />
       </div>
     );
   };
 
-  renderPasswordInpuField = () => {
-    const { readOnly, t } = this.props;
+  const renderPasswordInpuField = () => {
     return (
       <div className="column is-half">
         <InputField
           type="password"
           name="password"
           label={t("scm-mail-plugin.form.password")}
-          onChange={this.configChangeHandler}
+          onChange={configChangeHandler}
           disabled={readOnly}
         />
       </div>
     );
   };
 
-  renderTransportStrategyDropDown = () => {
-    const { readOnly, t } = this.props;
+  const handleDropDownChange = (selection: string) => {
+    setState(prevState => ({
+      ...prevState,
+      transportStrategy: selection
+    }));
+    configChangeHandler(selection, "transportStrategy");
+  };
+
+  const renderTransportStrategyDropDown = () => {
     return (
       <div className="column is-half">
         <div className="field">
@@ -132,8 +127,8 @@ class MailConfigurationForm extends React.Component<Props, State> {
           <div className="control">
             <DropDown
               options={["SMTP", "SMTP_TLS", "SMTPS"]}
-              optionSelected={this.handleDropDownChange}
-              preselectedOption={this.state.transportStrategy}
+              optionSelected={handleDropDownChange}
+              preselectedOption={state.transportStrategy}
               disabled={readOnly}
             />
           </div>
@@ -142,8 +137,7 @@ class MailConfigurationForm extends React.Component<Props, State> {
     );
   };
 
-  renderLanguageDropDown = () => {
-    const { readOnly, t } = this.props;
+  const renderLanguageDropDown = () => {
     return (
       <div className="column is-half">
         <div className="field">
@@ -152,13 +146,13 @@ class MailConfigurationForm extends React.Component<Props, State> {
             <DropDown
               options={[t("scm-mail-plugin.language.de"), t("scm-mail-plugin.language.en")]}
               optionValues={["de", "en"]}
-              preselectedOption={this.state.language}
+              preselectedOption={state.language}
               optionSelected={selection => {
-                this.setState(prevState => ({
+                setState(prevState => ({
                   ...prevState,
                   language: selection
                 }));
-                this.configChangeHandler(selection, "language");
+                configChangeHandler(selection, "language");
               }}
               disabled={readOnly}
             />
@@ -168,8 +162,7 @@ class MailConfigurationForm extends React.Component<Props, State> {
     );
   };
 
-  renderCheckboxForDefaultSender = () => {
-    const { t } = this.props;
+  const renderCheckboxForDefaultSender = () => {
     return (
       <div className="column">
         <div className="field">
@@ -178,10 +171,9 @@ class MailConfigurationForm extends React.Component<Props, State> {
             <Checkbox
               label={t("scm-mail-plugin.form.defaultSenderCheck")}
               name="fromAddressAsSender"
-              value={this.state["fromAddressAsSender"]}
-              checked={this.state["fromAddressAsSender"]}
-              onChange={(value: boolean, name: string) => {
-                this.configChangeHandler(value, name);
+              checked={state.fromAddressAsSender}
+              onChange={(value: boolean, name?: string) => {
+                configChangeHandler(value, name);
               }}
             ></Checkbox>
           </div>
@@ -190,34 +182,24 @@ class MailConfigurationForm extends React.Component<Props, State> {
     );
   };
 
-  render() {
-    const fields = ["host", "port"].map(name => {
-      return this.renderInputField(name);
-    });
+  const fields = ["host", "port"].map(name => {
+    return renderInputField(name);
+  });
 
-    fields.push(this.renderFromField());
-    fields.push(this.renderInputField("subjectPrefix"));
-    fields.push(this.renderInputField("username"));
-    fields.push(this.renderPasswordInpuField());
-    fields.push(this.renderLanguageDropDown());
-    fields.push(this.renderTransportStrategyDropDown());
-    fields.push(this.renderCheckboxForDefaultSender());
+  fields.push(renderFromField());
+  fields.push(renderInputField("subjectPrefix"));
+  fields.push(renderInputField("username"));
+  fields.push(renderPasswordInpuField());
+  fields.push(renderLanguageDropDown());
+  fields.push(renderTransportStrategyDropDown());
+  fields.push(renderCheckboxForDefaultSender());
 
-    return (
-      <>
-        <div className="columns is-multiline">{fields}</div>
-        <MailConfigurationTest configuration={this.state} />
-      </>
-    );
-  }
+  return (
+    <>
+      <div className="columns is-multiline">{fields}</div>
+      <MailConfigurationTest configuration={state} />
+    </>
+  );
+};
 
-  handleDropDownChange = (selection: string) => {
-    this.setState(prevState => ({
-      ...prevState,
-      transportStrategy: selection
-    }));
-    this.configChangeHandler(selection, "transportStrategy");
-  };
-}
-
-export default withTranslation("plugins")(MailConfigurationForm);
+export default MailConfigurationForm;

@@ -18,17 +18,20 @@ import React, { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { Title, Configuration } from "@scm-manager/ui-components";
 import MailConfigurationForm from "./MailConfigurationForm";
+import { useRequiredIndexLink } from "@scm-manager/ui-api";
 
 type Props = {
   link: string;
 };
 
-const GlobalMailConfiguration: FC<Props> = ({ link }) => {
+const GlobalMailConfiguration: FC<Props> = () => {
   const [t] = useTranslation("plugins");
+  const link = useRequiredIndexLink("mailConfig");
+
   return (
     <>
       <Title title={t("scm-mail-plugin.form.header")} />
-      <Configuration link={link} render={props => <MailConfigurationForm {...props} />} />
+      <Configuration link={link} render={(props) => <MailConfigurationForm {...props} />} />
     </>
   );
 };

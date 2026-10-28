@@ -16,12 +16,12 @@
 
 import React, { FC, useEffect, useState } from "react";
 import { Link } from "@scm-manager/ui-types";
-import { Checkbox, ErrorNotification, Help, Loading, apiClient, Select } from "@scm-manager/ui-components";
-import { useTranslation, WithTranslation } from "react-i18next";
+import { Checkbox, ErrorNotification, Loading, apiClient, Select } from "@scm-manager/ui-components";
+import { useTranslation } from "react-i18next";
 import { AvailableTopics, Topic, UserMailConfiguration } from "./MailConfiguration";
 import { divideTopicsIntoColumns } from "./divideTopicsIntoColumns";
 
-type Props = WithTranslation & {
+type Props = {
   initialConfiguration: UserMailConfiguration;
   readOnly: boolean;
   onConfigurationChange: (p1: UserMailConfiguration, p2: boolean) => void;
@@ -35,16 +35,16 @@ const UserMailConfigurationForm: FC<Props> = ({ initialConfiguration, readOnly, 
   const [t] = useTranslation("plugins");
 
   const getContent = (url: string) => {
-    return apiClient.get(url).then(response => response.json());
+    return apiClient.get(url).then((response) => response.json());
   };
 
   useEffect(() => {
     getContent((config._links.availableTopics as Link).href)
-      .then(topics => {
+      .then((topics) => {
         setTopicsLoading(false);
         setAvailableTopics(topics);
       })
-      .catch(error => {
+      .catch((error) => {
         setTopicsLoading(false);
         setError(error);
       });
@@ -83,9 +83,9 @@ const UserMailConfigurationForm: FC<Props> = ({ initialConfiguration, readOnly, 
   };
 
   const mapTranslationKeys = (values: string[], name: string) => {
-    return values.map(value => ({
+    return values.map((value) => ({
       value,
-      label: t(`scm-mail-plugin.${name}.${value}`)
+      label: t(`scm-mail-plugin.${name}.${value}`),
     }));
   };
 
@@ -100,7 +100,7 @@ const UserMailConfigurationForm: FC<Props> = ({ initialConfiguration, readOnly, 
       let newExcludedTopics;
       if (value) {
         if (config.excludedTopics) {
-          newExcludedTopics = config.excludedTopics.filter(other => !topicsEqual(topic)(other));
+          newExcludedTopics = config.excludedTopics.filter((other) => !topicsEqual(topic)(other));
         }
       } else {
         newExcludedTopics = config.excludedTopics ? [...config.excludedTopics] : [];
@@ -117,13 +117,13 @@ const UserMailConfigurationForm: FC<Props> = ({ initialConfiguration, readOnly, 
       let newExcludedTopics;
       if (value) {
         if (config.excludedTopics) {
-          newExcludedTopics = config.excludedTopics.filter(other => other.category.name !== category);
+          newExcludedTopics = config.excludedTopics.filter((other) => other.category.name !== category);
         }
       } else {
         newExcludedTopics = config.excludedTopics ? [...config.excludedTopics] : [];
         availableTopics.topics
-          .filter(topic => topic.category.name === category)
-          .forEach(topic => newExcludedTopics.push(topic));
+          .filter((topic) => topic.category.name === category)
+          .forEach((topic) => newExcludedTopics.push(topic));
       }
       const newConfig = { ...config, excludedTopics: newExcludedTopics };
       setConfig(newConfig);
@@ -147,7 +147,7 @@ const UserMailConfigurationForm: FC<Props> = ({ initialConfiguration, readOnly, 
   const createTopicColumn = (topicsInCategories: TopicInCategories) => {
     return (
       <div className={"column is-half"}>
-        {Object.entries(topicsInCategories).map(categoryWithTopics => (
+        {Object.entries(topicsInCategories).map((categoryWithTopics) => (
           <>
             <label className="label">
               <Checkbox
@@ -156,12 +156,12 @@ const UserMailConfigurationForm: FC<Props> = ({ initialConfiguration, readOnly, 
                 checked={!!categoryWithTopics[1].find(isTopicSelected)}
                 indeterminate={
                   categoryWithTopics[1].find(isTopicSelected) &&
-                  categoryWithTopics[1].find(topic => !isTopicSelected(topic))
+                  categoryWithTopics[1].find((topic) => !isTopicSelected(topic))
                 }
                 onChange={categoryChangedHandler(categoryWithTopics[0])}
               />
             </label>
-            {categoryWithTopics[1].map(topic => (
+            {categoryWithTopics[1].map((topic) => (
               <Checkbox
                 name={topic.category.name + "/" + topic.name}
                 label={t("mailTopics." + categoryWithTopics[0] + "." + topic.name + ".label")}
@@ -209,7 +209,7 @@ const UserMailConfigurationForm: FC<Props> = ({ initialConfiguration, readOnly, 
           <Checkbox
             name="summarizeMails"
             label={t("scm-mail-plugin.form.summarizeMails")}
-            onChange={e => summarizeEmailChangedHandler(e.valueOf())}
+            onChange={(e) => summarizeEmailChangedHandler(e.valueOf())}
             checked={config.summarizeMails}
             helpText={t("scm-mail-plugin.form.summarizeMailsHelpText")}
           />
@@ -220,7 +220,7 @@ const UserMailConfigurationForm: FC<Props> = ({ initialConfiguration, readOnly, 
               <Checkbox
                 name="summarizeEmail"
                 label={t("scm-mail-plugin.form.summarizeByEntity")}
-                onChange={e => summarizeByEntityChangedHandler(e.valueOf())}
+                onChange={(e) => summarizeByEntityChangedHandler(e.valueOf())}
                 checked={config.summarizeByEntity}
                 helpText={t("scm-mail-plugin.form.summarizeByEntityHelpText")}
               />
