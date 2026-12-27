@@ -1,0 +1,2 @@
+- type: fixed
+  description: Timestamps in summarization mails no longer depend on the server's default locale

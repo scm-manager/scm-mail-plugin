@@ -61,6 +61,10 @@ class MailSummarizer {
 
   private static final String MAIL_SUMMARY_TEMPLATE_PATH = "sonia/scm/mail/emailnotification/mail_summary.mustache";
   private static final String SINGLE_QUEUED_TEMPLATE_PATH = "sonia/scm/mail/emailnotification/single_queued_mail.mustache";
+  private static final DateTimeFormatter ENGLISH_TIME_FORMAT =
+    DateTimeFormatter.ofPattern("MM-dd-yyyy, hh:mm a", Locale.ENGLISH);
+  private static final DateTimeFormatter GERMAN_TIME_FORMAT =
+    DateTimeFormatter.ofPattern("dd.MM.yyyy, HH:mm", Locale.GERMAN);
   private static final Logger LOG = LoggerFactory.getLogger(MailSummarizer.class);
 
   @Getter(value = AccessLevel.PACKAGE)
@@ -248,10 +252,10 @@ class MailSummarizer {
   private String formatCreatedAt(UserMailConfiguration userConfig, LocalDateTime createdAt) {
     DateTimeFormatter formatter;
 
-    if (userConfig.getLanguage() != null && userConfig.getLanguage().equals("de")) {
-      formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy, HH:mm");
+    if ("de".equals(userConfig.getLanguage())) {
+      formatter = GERMAN_TIME_FORMAT;
     } else {
-      formatter = DateTimeFormatter.ofPattern("MM-dd-yyyy, hh:mm a");
+      formatter = ENGLISH_TIME_FORMAT;
     }
 
     return createdAt.format(formatter);

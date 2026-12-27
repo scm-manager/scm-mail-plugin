@@ -44,6 +44,7 @@ import sonia.scm.user.UserTestData;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Supplier;
 
@@ -428,6 +429,27 @@ class MailSummarizerTest {
             assertSentEmail(values)
               .extracting("text")
               .isEqualTo("text");
+            assertSentEmail(values)
+              .extracting("timestamp")
+              .isEqualTo("06-24-2025, 01:25 PM");
+            return true;
+          }
+        ));
+    }
+
+    @Test
+    void shouldFormatEnglishTimeIndependentlyOfDefaultLocale() throws MailSendBatchException {
+      Locale originalDefault = Locale.getDefault();
+      Locale.setDefault(Locale.CHINA);
+      try {
+        mailSummaryService.summarizeMails(mails, "userId", "pull-request", "1");
+      } finally {
+        Locale.setDefault(originalDefault);
+      }
+
+      verify(templateBuilder)
+        .andModel(argThat(
+          values -> {
             assertSentEmail(values)
               .extracting("timestamp")
               .isEqualTo("06-24-2025, 01:25 PM");
